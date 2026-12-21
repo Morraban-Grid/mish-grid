@@ -32,6 +32,7 @@ Every requirement has a **stable ID** that maps 1:1 to a test in `tests/run_test
 | REQ-PARSE-01 | Syntax errors (`\| ls`, `ls \|`, `ls >`, `ls > > f`, `& ls`) print a clear message to stderr, exit status 2, nothing is executed. |
 | REQ-PARSE-02 | `&` is only valid at the end of the line. |
 | REQ-PARSE-03 | Builds a `Pipeline` of N `Command`s, each with a NULL-terminated `argv` and its `Redir`s. |
+| REQ-PARSE-04 | Every command in a pipeline needs at least one word; a redirection-only command (`> f`) is a syntax error (status 2). An empty line is not an error: it parses to an empty pipeline that is not executed. |
 
 ### 1.4 Execution and pipelines (REQ-EXEC, REQ-PIPE)
 | ID | Requirement |
@@ -96,6 +97,6 @@ Glob expansion (`*.c`), arithmetic `$(())`, variable expansion `$VAR`, command s
 | NFR-SIG-01 | Async-signal-safe handlers: no `printf`, `malloc` or dynamic list manipulation; only `volatile sig_atomic_t` or writes to a static ring buffer. |
 | NFR-PERF-01 | Background job launch latency < 50 ms. |
 | NFR-TEST-01 | Every `REQ-*` has at least one automated test that references it by ID. |
-| NFR-DOC-01 | README with diagram, REQ → test traceability table, demo and scope limits. |
+| NFR-DOC-01 | README with diagram, REQ → test traceability table, scope limits, and screenshots of real `mish` sessions (stored in `docs/img/`). |
 | NFR-ROB-01 | No user input causes a crash; lines of arbitrary length are supported (getline). |
 | NFR-LANG-01 | All project artifacts (code, comments, messages, docs, commit messages, repo metadata) are written in English. |

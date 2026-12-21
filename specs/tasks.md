@@ -21,11 +21,11 @@ Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the
 - [x] T-016 Green under sanitizers (`make unit` builds with ASan/UBSan; the acceptance suite joins in milestone 3).
 
 ## Milestone 2 — Parser (days 1–2)
-- [ ] T-020 Unit tests: REQ-PARSE-01…03 (failing).
-- [ ] T-021 `parser.h`/`parser.c`: `Command`, `Redir`, `Pipeline`, `parser_run`, `pipeline_free`.
-- [ ] T-022 Syntax error validation with clear messages. *(REQ-PARSE-01/02)*
-- [ ] T-023 `pipeline_free` safe on partial pipelines (error paths). *(NFR-MEM-02)*
-- [ ] T-024 Green under `make test-san`.
+- [x] T-020 Unit tests: REQ-PARSE-01…04 (failing).
+- [x] T-021 `parser.h`/`parser.c`: `Command`, `Redir`, `Pipeline`, `parser_run`, `pipeline_free`.
+- [x] T-022 Syntax error validation with clear messages. *(REQ-PARSE-01/02)*
+- [x] T-023 `pipeline_free` safe on partial pipelines (error paths). *(NFR-MEM-02)*
+- [x] T-024 Green under sanitizers (`make unit` builds with ASan/UBSan).
 
 ## Milestone 3 — Simple execution, builtins and redirections (days 3–5)
 - [ ] T-030 Tests: REQ-MODE-01…04, REQ-EXEC-01…05, REQ-BI-01…04/07, REQ-REDIR-01/02/04 (failing).
@@ -65,8 +65,9 @@ Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the
 - [ ] T-070 Edge cases: very long lines, EOF inside a quote, 64+ jobs, pipes with crossed redirections. *(NFR-ROB-01)*
 - [ ] T-071 Run the whole suite under ASan/UBSan (optionally valgrind); zero leaks. *(NFR-MEM-01)*
 - [ ] T-072 Audit handlers: nothing that is not async-signal-safe. *(NFR-SIG-01)*
-- [ ] T-073 README: diagram, usage, complete REQ → test table, scope limits, terminal demo. *(NFR-DOC-01)*
+- [ ] T-073 README: diagram, usage, complete REQ → test table, scope limits, terminal demo (the screenshots themselves are T-076). *(NFR-DOC-01)*
 - [ ] T-074 Check `NFR-TEST-01`: a script verifying that every `REQ-*` appears in some test.
+- [ ] T-076 README screenshots: capture real `mish` sessions (prompt, pipelines, redirections, `jobs` and background job, Ctrl+C) as PNGs in `docs/img/` and embed them in the README. They must come from the actual binary, never mocked. *(NFR-DOC-01)*
 - [ ] T-075 Tag version `v0.1.0`.
 
 ## Definition of done (per task and per milestone)

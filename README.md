@@ -2,7 +2,7 @@
 
 `mish` is a small interactive and non-interactive command interpreter written in C11 on top of POSIX system calls (`fork`, `execvp`, `pipe`, `dup2`, `waitpid`, `sigaction`). It is a portfolio project that demonstrates process lifecycle management, file descriptor hygiene, asynchronous signal handling and leak-free memory management. It does not aim to replace bash or zsh.
 
-**Status:** milestone 1 done (lexer). Parser, execution, pipelines and jobs are next; see [`specs/tasks.md`](specs/tasks.md).
+**Status:** milestones 1–2 done (lexer, parser). Execution, pipelines and jobs are next; see [`specs/tasks.md`](specs/tasks.md).
 
 ## Approach: Spec-Driven Development
 
@@ -59,6 +59,11 @@ Filled in as each milestone lands.
 | REQ-LEX-06 | `tests/unit/test_lexer.c` | passing |
 | REQ-LEX-07 | `tests/unit/test_lexer.c` | passing |
 | REQ-LEX-08 | `tests/unit/test_lexer.c` | passing |
+| REQ-PARSE-01 | `tests/unit/test_parser.c` | passing |
+| REQ-PARSE-02 | `tests/unit/test_parser.c` | passing |
+| REQ-PARSE-03 | `tests/unit/test_parser.c` | passing |
+| REQ-PARSE-04 | `tests/unit/test_parser.c` | passing |
+| NFR-MEM-02 | `tests/unit/test_parser.c` (`pipeline_free` safety) | passing |
 
 ## Out of scope
 

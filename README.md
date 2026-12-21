@@ -2,7 +2,7 @@
 
 `mish` is a small interactive and non-interactive command interpreter written in C11 on top of POSIX system calls (`fork`, `execvp`, `pipe`, `dup2`, `waitpid`, `sigaction`). It is a portfolio project that demonstrates process lifecycle management, file descriptor hygiene, asynchronous signal handling and leak-free memory management. It does not aim to replace bash or zsh.
 
-**Status:** milestones 1–4 done (lexer, parser, execution, builtins, redirections, N-stage pipelines). `./mish` already runs commands and pipelines. Signals and background jobs are next; see [`specs/tasks.md`](specs/tasks.md).
+**Status:** milestones 1–5 done (lexer, parser, execution, builtins, redirections, pipelines, signals, background jobs). Remaining: edge cases, README polish and screenshots (milestone 7). Edge cases and documentation are next; see [`specs/tasks.md`](specs/tasks.md).
 
 ## Approach: Spec-Driven Development
 
@@ -73,6 +73,9 @@ Filled in as each milestone lands.
 | REQ-EXEC-04/05 (pipelines), REQ-SIG-04 (last stage) | `tests/cases/50_pipelines.sh` | passing |
 | REQ-REDIR-01…03 (combined with pipes) | `tests/cases/50_pipelines.sh` | passing |
 | NFR-FD-01 | `tests/cases/40_redirections.sh`, `tests/cases/50_pipelines.sh` | passing |
+| REQ-BG-01…04, REQ-JOB-01/02, REQ-BI-05 | `tests/cases/60_jobs_signals.sh`, `tests/unit/test_jobs.c` | passing |
+| REQ-SIG-01…03 | `tests/cases/60_jobs_signals.sh` (real pseudo-terminal), `tests/unit/test_signals.c` | passing |
+| REQ-SIG-02 (reaping, no zombies) | `tests/cases/50_pipelines.sh`, `tests/cases/60_jobs_signals.sh`, `tests/unit/test_jobs.c` | passing |
 
 ## Out of scope
 

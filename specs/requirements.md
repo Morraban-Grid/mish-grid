@@ -57,17 +57,18 @@ Every requirement has a **stable ID** that maps 1:1 to a test in `tests/run_test
 ### 1.6 Background and jobs (REQ-BG, REQ-JOB)
 | ID | Requirement |
 |---|---|
-| REQ-BG-01 | `sleep 0.2 &` prints `[1] <pid>`, returns the prompt in under 50 ms, and is reaped on completion without remaining in state Z (defunct). |
+| REQ-BG-01 | `sleep 0.2 &` prints `[1] <pid>` (to stderr, in every mode), returns the prompt in under 50 ms, and is reaped on completion without remaining in state Z (defunct). The line's status is 0. |
 | REQ-BG-02 | A background job does not receive the keyboard SIGINT aimed at mish. |
-| REQ-BG-03 | When a job finishes, `[id] Done  <cmdline>` is printed before the next prompt. |
-| REQ-JOB-01 | `jobs` lists active jobs: `[id] Running  <cmdline>`. |
-| REQ-JOB-02 | The job table is bounded (64 entries); when full, launching another is rejected with an error and status 1. |
+| REQ-BG-03 | When a job finishes, `[id] Done  <cmdline>` (or `[id] Exit N  <cmdline>` when its status is non-zero) is printed to stderr before the next prompt, and its id is released. At an idle interactive prompt the notice appears without waiting for Enter. |
+| REQ-BG-04 | The stdin of a background pipeline is `/dev/null` unless redirected explicitly, so a background job can never consume the shell's input (`cat &`). A background pipeline runs in its own process group. |
+| REQ-JOB-01 | `jobs` lists active jobs on stdout: `[id] Running  <cmdline>`, in id order. `<cmdline>` is the line without its trailing `&`. Ids are the smallest free integer ≥ 1. |
+| REQ-JOB-02 | The job table is bounded (64 entries); when full, launching another is rejected **before forking** with `mish: too many background jobs` and status 1. |
 
 ### 1.7 Signals (REQ-SIG)
 | ID | Requirement |
 |---|---|
-| REQ-SIG-01 | SIGINT at the parent clears the current line and reprints the prompt; on a foreground child it terminates the child with status 130 (128 + SIGINT). |
-| REQ-SIG-02 | SIGCHLD reaps finished children; zombies never remain. |
+| REQ-SIG-01 | Interactive mode only: SIGINT at the parent clears the current line and reprints the prompt; on a foreground child it terminates the child with status 130 (128 + SIGINT) while mish keeps running. A non-interactive mish keeps the default SIGINT action. |
+| REQ-SIG-02 | SIGCHLD reaps finished children (in the main loop, never inside the handler); zombies never remain. |
 | REQ-SIG-03 | Children restore `SIG_DFL` for SIGINT and SIGCHLD before `execvp`. |
 | REQ-SIG-04 | A child killed by signal N yields status 128 + N. |
 

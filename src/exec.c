@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #include "builtins.h"
+#include "jobs.h"
 
 /* ---- redirections ---------------------------------------------------------- */
 
@@ -125,9 +126,12 @@ static void close_pipes(int *pfd, size_t npipes)
  * pipe descriptor, and only then apply the stage's own redirections, so that an
  * explicit `>` or `<` overrides the pipe.
  */
-_Noreturn static void run_stage(Shell *sh, const Command *cmd, size_t idx, size_t n, int *pfd)
+_Noreturn static void run_stage(Shell *sh, const Command *cmd, size_t idx, size_t n, int *pfd,
+                                bool bg, pid_t pgid)
 {
     reset_child_signals();
+    if (bg)
+        setpgid(0, pgid); /* pgid 0 = lead a new group; the parent does the same (race-free) */
 
     if (idx > 0 && dup2(pfd[2 * (idx - 1)], STDIN_FILENO) < 0) {
         fprintf(stderr, "mish: dup2: %s\n", strerror(errno));
@@ -138,6 +142,14 @@ _Noreturn static void run_stage(Shell *sh, const Command *cmd, size_t idx, size_
         _exit(1);
     }
     close_pipes(pfd, n - 1); /* every copy: a lingering write end would block EOF forever */
+
+    if (bg && idx == 0) { /* REQ-BG-04: a background job must not read the shell's input */
+        int nul = open("/dev/null", O_RDONLY);
+        if (nul >= 0 && nul != STDIN_FILENO) {
+            dup2(nul, STDIN_FILENO);
+            close(nul);
+        }
+    }
 
     if (apply_redirs(cmd) != 0)
         _exit(1);
@@ -163,18 +175,11 @@ _Noreturn static void run_stage(Shell *sh, const Command *cmd, size_t idx, size_
     _exit(126); /* REQ-EXEC-03 */
 }
 
-/* Translate a wait status into a shell exit status (REQ-SIG-04). */
-static int status_from_wait(int wstatus)
-{
-    if (WIFEXITED(wstatus))
-        return WEXITSTATUS(wstatus);
-    if (WIFSIGNALED(wstatus))
-        return 128 + WTERMSIG(wstatus);
-    return 1;
-}
-
-/* Wait for one specific child, retrying on EINTR. Returns its shell status. */
-static int wait_for(pid_t pid)
+/*
+ * Wait for one specific child, retrying on EINTR. Returns its shell status and
+ * sets *got_sigint if it was killed by SIGINT.
+ */
+static int wait_for(pid_t pid, bool *got_sigint)
 {
     int wstatus;
 
@@ -184,23 +189,34 @@ static int wait_for(pid_t pid)
             return 1;
         }
     }
-    return status_from_wait(wstatus);
+    if (WIFSIGNALED(wstatus) && WTERMSIG(wstatus) == SIGINT)
+        *got_sigint = true;
+    return job_status_from_wait(wstatus);
 }
 
 /*
- * Run an N-stage foreground pipeline (N >= 1) and return the status of the last
- * stage (REQ-EXEC-04). N-1 pipes are created before any fork; the parent closes
- * every one of them right after the last fork and then waits for all children
- * (REQ-PIPE-03).
+ * Run an N-stage pipeline (N >= 1). N-1 pipes are created before any fork; the
+ * parent closes every one of them right after the last fork.
+ *
+ * Foreground: wait for all children (REQ-PIPE-03) and return the status of the
+ * last stage (REQ-EXEC-04). Background: put the stages in one process group,
+ * register the job, print "[id] pid" and return 0 without waiting.
  */
-static int run_pipeline(Shell *sh, const Pipeline *pl)
+static int run_pipeline(Shell *sh, const Pipeline *pl, const char *line)
 {
     size_t n = pl->ncmds;
     size_t npipes = n - 1;
+    bool bg = pl->background;
     int *pfd = NULL;
     pid_t *pids = NULL;
     size_t forked = 0;
     int status = 1;
+    bool interrupted = false;
+
+    if (bg && jobs_full()) { /* REQ-JOB-02: refuse before forking anything */
+        fprintf(stderr, "mish: too many background jobs\n");
+        return 1;
+    }
 
     pids = calloc(n, sizeof *pids);
     if (npipes > 0)
@@ -229,19 +245,33 @@ static int run_pipeline(Shell *sh, const Pipeline *pl)
             break;
         }
         if (pid == 0)
-            run_stage(sh, &pl->cmds[forked], forked, n, pfd);
+            run_stage(sh, &pl->cmds[forked], forked, n, pfd, bg, forked == 0 ? 0 : pids[0]);
         pids[forked] = pid;
+        if (bg)
+            setpgid(pid, forked == 0 ? pid : pids[0]);
     }
 
     /* The parent must not keep any pipe end open, or readers never see EOF. */
     if (pfd != NULL)
         close_pipes(pfd, npipes);
 
+    if (bg && forked == n) {
+        int id = jobs_add(pids[n - 1], line);
+        if (id >= 0) {
+            fprintf(stderr, "[%d] %d\n", id, (int)pids[n - 1]); /* REQ-BG-01 */
+            status = 0;
+            goto done;
+        }
+        fprintf(stderr, "mish: cannot track the background job; waiting for it\n");
+    }
+
     for (size_t i = 0; i < forked; i++) {
-        int st = wait_for(pids[i]);
+        int st = wait_for(pids[i], &interrupted);
         if (i + 1 == n)
             status = st;
     }
+    if (interrupted && sh->interactive)
+        fputc('\n', stderr); /* the terminal only echoed ^C; end that line like bash does */
     goto done;
 
 out:
@@ -255,17 +285,11 @@ done:
 
 /* ---- entry point ----------------------------------------------------------- */
 
-void exec_pipeline(Shell *sh, const Pipeline *pl)
+void exec_pipeline(Shell *sh, const Pipeline *pl, const char *line)
 {
-    if (pl->background) {
-        fprintf(stderr, "mish: background jobs are not implemented yet\n");
-        sh->last_status = 1;
-        return;
-    }
-
-    /* A lone builtin runs in the parent (REQ-EXEC-05); everything else forks. */
-    if (pl->ncmds == 1 && builtin_is(pl->cmds[0].argv[0]))
+    /* A lone foreground builtin runs in the parent (REQ-EXEC-05); everything else forks. */
+    if (pl->ncmds == 1 && !pl->background && builtin_is(pl->cmds[0].argv[0]))
         sh->last_status = run_builtin_in_parent(sh, &pl->cmds[0]);
     else
-        sh->last_status = run_pipeline(sh, pl);
+        sh->last_status = run_pipeline(sh, pl, line);
 }

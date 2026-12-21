@@ -41,8 +41,8 @@ mish-grid/
 | `parser.c` | `Token[]` → `Pipeline`. Validates the grammar and reports errors. | REQ-PARSE |
 | `exec.c` | Pipes, forks, redirections, waiting, exit status. | REQ-EXEC/PIPE/REDIR |
 | `builtins.c` | `cd pwd exit jobs export unset`. | REQ-BI |
-| `signals.c` | `sigaction` for SIGINT/SIGCHLD; queue of reaped PIDs. | REQ-SIG |
-| `jobs.c` | Bounded table of background jobs. | REQ-BG/JOB |
+| `signals.c` | `sigaction` for SIGINT/SIGCHLD; the two flags and their atomic read-and-clear. | REQ-SIG |
+| `jobs.c` | Bounded table of background jobs: add, reap, list, notices. | REQ-BG/JOB |
 
 ## 4. Data structures
 
@@ -91,13 +91,15 @@ Pipes are wired first; redirections are then applied left to right with `open` +
 A single-command pipeline that is a builtin runs in the parent (required by `cd`, `exit`, `export`), saving and restoring stdin/stdout around its redirections. Inside a pipeline every command (even builtins) runs in a child, so `cd /tmp | cat` does not change the parent's directory.
 
 ### 5.4 Signals and async-signal-safety
-- **SIGCHLD**: the handler only sets `child_exited = 1` (`volatile sig_atomic_t`). In the main loop, before each prompt, if the flag is set children are reaped with `waitpid(-1, &st, WNOHANG)` in a loop and `jobs` is updated; `[id] Done` messages are printed there, never in the handler. Installed with `SA_RESTART | SA_NOCLDSTOP`.
-- **SIGINT**: the handler only sets `sigint_received = 1` (without `SA_RESTART`, so `getline` returns `EINTR`). The REPL discards the partial line, prints `\n` and reprints the prompt. While waiting for a foreground child, mish stays alive and the child (with `SIG_DFL`) dies from the signal → status 130.
-- Children restore `SIG_DFL` and unblock signals before `execvp`.
-- To avoid a race between generic reaping and foreground waiting, a foreground pipeline waits with `waitpid(pid, …)` on specific PIDs; generic `waitpid(-1)` reaping happens only in the main loop and only accounts for background jobs.
+- **Handlers only set flags** (`volatile sig_atomic_t`): `child_exited` (SIGCHLD) and `sigint_received` (SIGINT). They never call stdio, `malloc` or touch the job table (NFR-SIG-01). Reading a flag blocks both signals around the read-and-clear so none is lost.
+- **Reaping** happens in the main loop only: `jobs_reap()` calls `waitpid(-1, WNOHANG)` until it returns 0, marks known jobs done and silently reaps unknown children (earlier stages of a background pipeline). Notices (`Done`/`Exit N`) are printed there, never in a handler. Foreground pipelines wait on their own PIDs with `waitpid(pid)`, so generic reaping can never steal them: it only runs between commands.
+- **Interactive mode** (stdin is a TTY): SIGINT and SIGCHLD are blocked while the loop inspects the flags, then `pselect(stdin, mask = old)` waits for input with the signals atomically unblocked. A signal makes `pselect` return `EINTR`, the loop sees the flag, prints the notice/newline, reprints the prompt and waits again. There is no window between "check flags" and "block in read", and no input is consumed by an interrupted `getline`. SIGINT is installed without `SA_RESTART`.
+- **Script/`-c` mode**: only SIGCHLD is handled, with `SA_RESTART`, so an interrupted `read` on a pipe is transparently resumed (an interrupted `getline` could otherwise drop a partial line). Flags are checked before each `getline`. SIGINT keeps its default action.
+- A SIGINT that arrives while a command runs is consumed by that command: the child dies with status 130 (mish prints a newline, as the terminal only echoed `^C`), and the flag is cleared after the command.
+- Children restore `SIG_DFL` for SIGINT/SIGCHLD and an empty signal mask before `execvp` (REQ-SIG-03).
 
 ### 5.5 Background jobs
-Fixed table of 64 entries. `id` is the smallest free integer ≥ 1. A job is identified by the PID of the last process of the pipeline; the other PIDs of the pipeline are still reaped but not tracked. Background jobs are shielded from terminal SIGINT (REQ-BG-02) with `setpgid(0,0)` in the child, so the terminal's SIGINT reaches only the foreground group.
+Fixed table of 64 entries; slot `i` is job id `i + 1`, so the id is always the smallest free one. A job is identified by the PID of the last process of its pipeline. Before forking, a full table rejects the command (REQ-JOB-02). Every stage of a background pipeline joins one process group (`setpgid`, called in both parent and child to avoid a race), so the terminal's SIGINT, which goes to the foreground group, never reaches it (REQ-BG-02). The first stage reads `/dev/null` unless it has an explicit `<` (REQ-BG-04). The launch prints `[id] pid` and returns status 0 without waiting. When reaped, a job becomes `DONE`; the next notice pass prints it and frees the slot. The job's command line is the input line with surrounding whitespace and one trailing `&` removed.
 
 ### 5.6 Exit statuses
 | Situation | Status |

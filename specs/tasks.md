@@ -46,16 +46,16 @@ Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the
 - [x] T-046 Green under `make test-san`; suite repeated 5x under ASan/UBSan and 3x under CPU load without flakes; negative control: removing the parent's pipe close makes 24 cases fail.
 
 ## Milestone 5 — Signals, jobs and background (days 9–11)
-- [ ] T-050 Tests: REQ-BG-01…03, REQ-JOB-01/02, REQ-SIG-01…03, REQ-BI-05 (failing).
-- [ ] T-051 `signals.c`: `sigaction` for SIGINT and SIGCHLD, `sig_atomic_t` flags. *(NFR-SIG-01)*
-- [ ] T-052 `jobs.c`: table of 64, add/remove, ids. *(REQ-JOB-02)*
-- [ ] T-053 Launch with `&`, `[id] pid` message, `setpgid`. *(REQ-BG-01/02)*
-- [ ] T-054 Reaping in the main loop and the `Done` message. *(REQ-BG-03, REQ-SIG-02)*
-- [ ] T-055 SIGINT at the prompt and in the foreground (status 130). *(REQ-SIG-01)*
-- [ ] T-056 `jobs` builtin. *(REQ-JOB-01)*
-- [ ] T-057 Children restore `SIG_DFL`. *(REQ-SIG-03)*
-- [ ] T-058 No-zombie and < 50 ms latency tests. *(NFR-PERF-01)*
-- [ ] T-059 Green under `make test-san`.
+- [x] T-050 Tests: REQ-BG-01…04, REQ-JOB-01/02, REQ-SIG-01…03, REQ-BI-05 (failing). Interactive cases run through a real pseudo-terminal (`script`).
+- [x] T-051 `signals.c`: `sigaction` for SIGINT and SIGCHLD, `sig_atomic_t` flags. *(NFR-SIG-01)*
+- [x] T-052 `jobs.c`: table of 64, add/remove, ids. *(REQ-JOB-02)*
+- [x] T-053 Launch with `&`, `[id] pid` message, `setpgid`. *(REQ-BG-01/02)*
+- [x] T-054 Reaping in the main loop and the `Done` message. *(REQ-BG-03, REQ-SIG-02)*
+- [x] T-055 SIGINT at the prompt and in the foreground (status 130). *(REQ-SIG-01)*
+- [x] T-056 `jobs` builtin. *(REQ-JOB-01)*
+- [x] T-057 Children restore `SIG_DFL`. *(REQ-SIG-03)*
+- [x] T-058 No-zombie and < 50 ms latency tests. *(NFR-PERF-01)*
+- [x] T-059 Green under `make test-san`.
 
 ## Milestone 6 — Basic environment (optional, days 9–11)
 - [ ] T-060 REQ-BI-06 tests (failing).

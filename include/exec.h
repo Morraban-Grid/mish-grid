@@ -5,12 +5,14 @@
 #include "shell.h"
 
 /*
- * Execute a parsed pipeline in the foreground and store its exit status in
- * sh->last_status. Messages for failures go to stderr, prefixed with "mish: ".
+ * Execute a parsed pipeline and store its exit status in sh->last_status.
+ * Messages for failures go to stderr, prefixed with "mish: ".
  *
- * Supports a single command or an N-stage pipeline. Background jobs (REQ-BG)
- * are rejected with an error and status 1 until milestone 5.
+ * Foreground: wait for every stage; the status is the last stage's.
+ * Background (pl->background): launch without waiting, register a job, print
+ * "[id] pid" to stderr and set the status to 0. `line` is the raw input line,
+ * used as the job's command line.
  */
-void exec_pipeline(Shell *sh, const Pipeline *pl);
+void exec_pipeline(Shell *sh, const Pipeline *pl, const char *line);
 
 #endif /* MISH_EXEC_H */

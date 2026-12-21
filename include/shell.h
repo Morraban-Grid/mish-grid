@@ -7,6 +7,7 @@
 typedef struct {
     int last_status; /* exit status of the last command ($?) */
     bool exiting;    /* set by the `exit` builtin; the main loop stops when true */
+    bool interactive; /* stdin is a TTY: prompt, Ctrl+C handling, async job notices */
 } Shell;
 
 #endif /* MISH_SHELL_H */

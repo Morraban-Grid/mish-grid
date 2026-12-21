@@ -1,5 +1,7 @@
 #include "builtins.h"
 
+#include "jobs.h"
+
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -79,6 +81,15 @@ static int bi_cd(Shell *sh, const Command *cmd)
     return 0;
 }
 
+static int bi_jobs(Shell *sh, const Command *cmd)
+{
+    (void)sh;
+    (void)cmd;
+    jobs_reap(); /* so a job that just finished is not listed as running */
+    jobs_list(stdout);
+    return 0;
+}
+
 /* Parse a whole-string decimal integer. Returns 0 and sets *out on success. */
 static int parse_int(const char *s, long *out)
 {
@@ -119,6 +130,7 @@ static const Builtin builtins[] = {
     {"cd", bi_cd},
     {"pwd", bi_pwd},
     {"exit", bi_exit},
+    {"jobs", bi_jobs},
 };
 
 static const Builtin *lookup(const char *name)

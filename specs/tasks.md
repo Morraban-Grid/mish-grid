@@ -1,76 +1,77 @@
-# mish-grid — Tareas
+# mish-grid — Tasks
 
-Flujo por hito (SDD): **1)** escribir los tests de los `REQ-*` del bloque (deben fallar) → **2)** implementar lo mínimo → **3)** `make san && make test` en verde → **4)** marcar las tareas y pasar al siguiente bloque.
+Per-milestone SDD loop: **1)** write the tests for the block's `REQ-*` (they must fail) → **2)** implement the minimum → **3)** `make test` and `make test-san` green → **4)** tick the tasks and move to the next block.
 
-Estado: `[ ]` pendiente · `[x]` hecho. Los requisitos están en `requirements.md`; el diseño en `design.md`.
+Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the design in `design.md`.
 
-## Hito 0 — Fundamentos (días 1–2)
-- [ ] T-001 Revisar y congelar `requirements.md` y `design.md`.
-- [ ] T-002 Estructura de carpetas `src/ include/ tests/` y `.gitignore` (binarios, `*.o`).
-- [ ] T-003 `Makefile` con targets `all`, `san`, `test`, `clean` y flags `-std=c11 -Wall -Wextra -Werror -pedantic`. *(NFR-BUILD-01)*
-- [ ] T-004 Esqueleto de `tests/run_tests.sh` (helper `check nombre esperado_stdout esperado_status` y reporte de resumen).
-- [ ] T-005 README inicial con tabla de trazabilidad vacía.
+## Milestone 0 — Foundations (days 1–2)
+- [x] T-001 Review and freeze `requirements.md` and `design.md`.
+- [x] T-002 Folder structure `src/ include/ tests/` and `.gitignore` (binaries, `*.o`).
+- [x] T-003 `Makefile` with targets `all`, `san`, `test`, `test-san`, `unit`, `clean` and flags `-std=c11 -Wall -Wextra -Werror -pedantic`. *(NFR-BUILD-01)*
+- [x] T-004 `tests/run_tests.sh` skeleton (a `check` helper and a summary report).
+- [x] T-005 Initial README with an empty traceability table.
 
-## Hito 1 — Lexer (días 1–2)
-- [ ] T-010 Tests unitarios: REQ-LEX-01…06 (fallan).
+## Milestone 1 — Lexer (days 1–2)
+- [ ] T-010 Unit tests: REQ-LEX-01…06 (failing).
 - [ ] T-011 `lexer.h`/`lexer.c`: `Token`, `lexer_run`, `tokens_free`.
-- [ ] T-012 Operadores pegados, `>>` vs `>`. *(REQ-LEX-01)*
-- [ ] T-013 Comillas simples/dobles y escapes. *(REQ-LEX-03/04/05)*
-- [ ] T-014 Comilla sin cerrar → error, código 2. *(REQ-LEX-02)*
-- [ ] T-015 Línea vacía. *(REQ-LEX-06)*
-- [ ] T-016 Verde bajo `make san`.
+- [ ] T-012 Glued operators, `>>` vs `>`. *(REQ-LEX-01)*
+- [ ] T-013 Single/double quotes and escapes. *(REQ-LEX-03/04/05)*
+- [ ] T-014 Unclosed quote → error, status 2. *(REQ-LEX-02)*
+- [ ] T-015 Empty line. *(REQ-LEX-06)*
+- [ ] T-016 Green under `make test-san`.
 
-## Hito 2 — Parser (días 1–2)
-- [ ] T-020 Tests unitarios: REQ-PARSE-01…03 (fallan).
+## Milestone 2 — Parser (days 1–2)
+- [ ] T-020 Unit tests: REQ-PARSE-01…03 (failing).
 - [ ] T-021 `parser.h`/`parser.c`: `Command`, `Redir`, `Pipeline`, `parser_run`, `pipeline_free`.
-- [ ] T-022 Validación de errores de sintaxis con mensajes claros. *(REQ-PARSE-01/02)*
-- [ ] T-023 `pipeline_free` seguro ante pipelines parciales (rutas de error). *(NFR-MEM-02)*
-- [ ] T-024 Verde bajo `make san`.
+- [ ] T-022 Syntax error validation with clear messages. *(REQ-PARSE-01/02)*
+- [ ] T-023 `pipeline_free` safe on partial pipelines (error paths). *(NFR-MEM-02)*
+- [ ] T-024 Green under `make test-san`.
 
-## Hito 3 — Ejecución simple, builtins y redirecciones (días 3–5)
-- [ ] T-030 Tests: REQ-MODE-01…04, REQ-EXEC-01…05, REQ-BI-01…04/07, REQ-REDIR-01/02/04 (fallan).
-- [ ] T-031 `main.c`: detección de modo, `-c`, bucle `getline`, liberación por iteración. *(REQ-MODE)*
-- [ ] T-032 `exec.c`: `fork` + `execvp`, `waitpid`, códigos 126/127/128+N. *(REQ-EXEC, REQ-SIG-04)*
+## Milestone 3 — Simple execution, builtins and redirections (days 3–5)
+- [ ] T-030 Tests: REQ-MODE-01…04, REQ-EXEC-01…05, REQ-BI-01…04/07, REQ-REDIR-01/02/04 (failing).
+- [ ] T-031 `main.c`: mode detection, `-c`, `getline` loop, per-iteration cleanup. *(REQ-MODE)*
+- [ ] T-032 `exec.c`: `fork` + `execvp`, `waitpid`, statuses 126/127/128+N. *(REQ-EXEC, REQ-SIG-04)*
 - [ ] T-033 `builtins.c`: `cd`, `pwd`, `exit`. *(REQ-BI-01…04)*
-- [ ] T-034 Redirecciones `<`, `>`, `>>` con guardado/restauración de fds para builtins en padre. *(REQ-REDIR-01/02, REQ-BI-07)*
-- [ ] T-035 Orden izquierda→derecha. *(REQ-REDIR-03)*
-- [ ] T-036 Verde bajo `make san`.
+- [ ] T-034 Redirections `<`, `>`, `>>` with fd save/restore for builtins in the parent. *(REQ-REDIR-01/02, REQ-BI-07)*
+- [ ] T-035 Left-to-right ordering. *(REQ-REDIR-03)*
+- [ ] T-036 Green under `make test-san`.
 
-## Hito 4 — Pipelines (días 6–8)
-- [ ] T-040 Tests: REQ-PIPE-01…03 y NFR-FD-01 (fallan).
-- [ ] T-041 Creación de N−1 pipes y forks en orden; `dup2` y cierre total de fds. *(REQ-PIPE-02)*
-- [ ] T-042 Builtins dentro de pipeline van a hijo. *(REQ-EXEC-05)*
-- [ ] T-043 Espera de todos los hijos; estado = último comando. *(REQ-PIPE-03, REQ-EXEC-04)*
-- [ ] T-044 Test de fugas de fds vía `/proc/self/fd`. *(NFR-FD-01)*
-- [ ] T-045 Pipeline de 16 etapas sin colgarse.
-- [ ] T-046 Verde bajo `make san`.
+## Milestone 4 — Pipelines (days 6–8)
+- [ ] T-040 Tests: REQ-PIPE-01…03 and NFR-FD-01 (failing).
+- [ ] T-041 Create N−1 pipes and fork in order; `dup2` and close every fd. *(REQ-PIPE-02)*
+- [ ] T-042 Builtins inside a pipeline run in a child. *(REQ-EXEC-05)*
+- [ ] T-043 Wait for all children; status = last command. *(REQ-PIPE-03, REQ-EXEC-04)*
+- [ ] T-044 fd-leak test via `/proc/self/fd`. *(NFR-FD-01)*
+- [ ] T-045 16-stage pipeline without hanging.
+- [ ] T-046 Green under `make test-san`.
 
-## Hito 5 — Señales, jobs y segundo plano (días 9–11)
-- [ ] T-050 Tests: REQ-BG-01…03, REQ-JOB-01/02, REQ-SIG-01…03, REQ-BI-05 (fallan).
-- [ ] T-051 `signals.c`: `sigaction` SIGINT y SIGCHLD, banderas `sig_atomic_t`. *(NFR-SIG-01)*
-- [ ] T-052 `jobs.c`: tabla de 64, alta/baja, ids. *(REQ-JOB-02)*
-- [ ] T-053 Lanzamiento con `&`, mensaje `[id] pid`, `setpgid`. *(REQ-BG-01/02)*
-- [ ] T-054 Cosecha en el bucle principal y mensaje `Done`. *(REQ-BG-03, REQ-SIG-02)*
-- [ ] T-055 SIGINT en el prompt y en primer plano (estado 130). *(REQ-SIG-01)*
-- [ ] T-056 Builtin `jobs`. *(REQ-JOB-01)*
-- [ ] T-057 Hijos restauran `SIG_DFL`. *(REQ-SIG-03)*
-- [ ] T-058 Test de ausencia de zombis y latencia < 50 ms. *(NFR-PERF-01)*
-- [ ] T-059 Verde bajo `make san`.
+## Milestone 5 — Signals, jobs and background (days 9–11)
+- [ ] T-050 Tests: REQ-BG-01…03, REQ-JOB-01/02, REQ-SIG-01…03, REQ-BI-05 (failing).
+- [ ] T-051 `signals.c`: `sigaction` for SIGINT and SIGCHLD, `sig_atomic_t` flags. *(NFR-SIG-01)*
+- [ ] T-052 `jobs.c`: table of 64, add/remove, ids. *(REQ-JOB-02)*
+- [ ] T-053 Launch with `&`, `[id] pid` message, `setpgid`. *(REQ-BG-01/02)*
+- [ ] T-054 Reaping in the main loop and the `Done` message. *(REQ-BG-03, REQ-SIG-02)*
+- [ ] T-055 SIGINT at the prompt and in the foreground (status 130). *(REQ-SIG-01)*
+- [ ] T-056 `jobs` builtin. *(REQ-JOB-01)*
+- [ ] T-057 Children restore `SIG_DFL`. *(REQ-SIG-03)*
+- [ ] T-058 No-zombie and < 50 ms latency tests. *(NFR-PERF-01)*
+- [ ] T-059 Green under `make test-san`.
 
-## Hito 6 — Entorno básico (opcional, días 9–11)
-- [ ] T-060 Tests REQ-BI-06 (fallan).
-- [ ] T-061 `export VAR=valor` y `unset VAR` con `setenv`/`unsetenv`.
+## Milestone 6 — Basic environment (optional, days 9–11)
+- [ ] T-060 REQ-BI-06 tests (failing).
+- [ ] T-061 `export VAR=value` and `unset VAR` with `setenv`/`unsetenv`.
 
-## Hito 7 — Cierre (días 12–14)
-- [ ] T-070 Casos borde: líneas muy largas, `\0`, EOF en mitad de comilla, 64+ jobs, pipes con redirecciones cruzadas. *(NFR-ROB-01)*
-- [ ] T-071 Ejecutar toda la suite bajo ASan/UBSan y valgrind opcional; cero fugas. *(NFR-MEM-01)*
-- [ ] T-072 Auditar handlers: nada no async-signal-safe. *(NFR-SIG-01)*
-- [ ] T-073 README: diagrama, uso, tabla REQ → test completa, límites del alcance, demo en terminal. *(NFR-DOC-01)*
-- [ ] T-074 Verificar `NFR-TEST-01`: script que comprueba que cada `REQ-*` aparece en algún test.
-- [ ] T-075 Etiquetar versión `v0.1.0`.
+## Milestone 7 — Wrap-up (days 12–14)
+- [ ] T-070 Edge cases: very long lines, EOF inside a quote, 64+ jobs, pipes with crossed redirections. *(NFR-ROB-01)*
+- [ ] T-071 Run the whole suite under ASan/UBSan (optionally valgrind); zero leaks. *(NFR-MEM-01)*
+- [ ] T-072 Audit handlers: nothing that is not async-signal-safe. *(NFR-SIG-01)*
+- [ ] T-073 README: diagram, usage, complete REQ → test table, scope limits, terminal demo. *(NFR-DOC-01)*
+- [ ] T-074 Check `NFR-TEST-01`: a script verifying that every `REQ-*` appears in some test.
+- [ ] T-075 Tag version `v0.1.0`.
 
-## Definición de hecho (por tarea y por hito)
-1. Los tests del bloque existían y fallaban antes de implementar.
-2. Compila sin warnings con los flags de NFR-BUILD-01.
-3. `make test` y `make san && make test` pasan.
-4. El README (trazabilidad) está actualizado.
+## Definition of done (per task and per milestone)
+1. The block's tests existed and failed before implementation.
+2. Builds without warnings using the NFR-BUILD-01 flags.
+3. `make test` and `make test-san` pass.
+4. The README traceability table is up to date.
+5. Everything is written in English (NFR-LANG-01).

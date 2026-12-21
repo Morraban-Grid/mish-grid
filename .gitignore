@@ -1,0 +1,6 @@
+build/
+mish
+mish-san
+*.o
+*.dSYM/
+core

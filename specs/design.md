@@ -101,7 +101,10 @@ A single-command pipeline that is a builtin runs in the parent (required by `cd`
 ### 5.5 Background jobs
 Fixed table of 64 entries; slot `i` is job id `i + 1`, so the id is always the smallest free one. A job is identified by the PID of the last process of its pipeline. Before forking, a full table rejects the command (REQ-JOB-02). Every stage of a background pipeline joins one process group (`setpgid`, called in both parent and child to avoid a race), so the terminal's SIGINT, which goes to the foreground group, never reaches it (REQ-BG-02). The first stage reads `/dev/null` unless it has an explicit `<` (REQ-BG-04). The launch prints `[id] pid` and returns status 0 without waiting. When reaped, a job becomes `DONE`; the next notice pass prints it and frees the slot. The job's command line is the input line with surrounding whitespace and one trailing `&` removed.
 
-### 5.6 Exit statuses
+### 5.6 Environment builtins
+`export` and `unset` operate directly on the process environment (`setenv` / `unsetenv`): mish has no shell variables separate from it, so every child simply inherits what they set. `NAME` is validated against `[A-Za-z_][A-Za-z0-9_]*` and every argument is processed even when an earlier one is invalid (status 1 at the end). `export` alone prints `environ` sorted by name (compared up to the `=`, so `A=` sorts before `A0=`). Because they are ordinary builtins they follow the parent/child rule of 5.3: only a lone foreground command changes the shell.
+
+### 5.7 Exit statuses
 | Situation | Status |
 |---|---|
 | Success | 0 |
@@ -111,7 +114,7 @@ Fixed table of 64 entries; slot `i` is job id `i + 1`, so the id is always the s
 | Not found | 127 |
 | Killed by signal N | 128 + N |
 
-### 5.7 Errors
+### 5.8 Errors
 Functions return `int` (0 = ok, negative = error) or `NULL`; messages go to stderr prefixed with `mish: `. `perror` is used only right after the failing syscall.
 
 ## 6. Testing strategy

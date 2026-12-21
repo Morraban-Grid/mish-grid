@@ -58,8 +58,8 @@ Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the
 - [x] T-059 Green under `make test-san`.
 
 ## Milestone 6 — Basic environment (optional, days 9–11)
-- [ ] T-060 REQ-BI-06 tests (failing). *Deferred past v0.1.0.*
-- [ ] T-061 `export VAR=value` and `unset VAR` with `setenv`/`unsetenv`. *Deferred past v0.1.0.*
+- [x] T-060 REQ-BI-06 tests (failing): unit tests on the builtin plus acceptance cases in `tests/cases/35_environment.sh`.
+- [x] T-061 `export VAR=value` and `unset VAR` with `setenv`/`unsetenv`.
 
 ## Milestone 7 — Wrap-up (days 12–14)
 - [x] T-070 Edge cases: very long lines, EOF inside a quote, 64+ jobs, pipes with crossed redirections. *(NFR-ROB-01)*

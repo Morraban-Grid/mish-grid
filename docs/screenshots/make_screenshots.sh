@@ -82,6 +82,20 @@ feed_signals() {
     say 'exit' 0.4
 }
 
+feed_environment() {
+    sleep 0.6
+    say 'export GREETING="hello from the environment"'
+    say "sh -c 'echo \$GREETING'"
+    say 'export A=1 B=2'
+    say 'export | grep -E "^(A|B|GREETING)="'
+    say 'unset GREETING'
+    say "sh -c 'echo \"[\${GREETING-unset}]\"'"
+    say 'export 1bad=x'
+    say 'export PATH=/nonexistent'
+    say 'ls'
+    say 'exit' 0.4
+}
+
 capture() { # capture NAME TITLE FEEDER
     local name="$1" title="$2" feeder="$3"
     reset_demo
@@ -96,8 +110,8 @@ capture() { # capture NAME TITLE FEEDER
 capture_tests() {
     local name=tests
     {
-        echo '$ make unit trace audit 2>&1 | grep -E "^(lexer|parser|jobs|signals|traceability|signal-safety)"'
-        make unit trace audit 2>&1 | grep -E '^(lexer|parser|jobs|signals|traceability|signal-safety)'
+        echo '$ make unit trace audit 2>&1 | grep -E "^(builtins|lexer|parser|jobs|signals|traceability|signal-safety)"'
+        make unit trace audit 2>&1 | grep -E '^(builtins|lexer|parser|jobs|signals|traceability|signal-safety)'
         echo
         echo '$ MISH=./mish-san tests/run_tests.sh | tail -n 12'
         MISH=./mish-san tests/run_tests.sh 2>&1 | tail -n 12
@@ -117,6 +131,7 @@ selected basics "$@" && capture basics "mish: commands, builtins and redirection
 selected pipelines "$@" && capture pipelines "mish: pipelines" feed_pipelines
 selected jobs "$@" && capture jobs "mish: background jobs" feed_jobs
 selected signals "$@" && capture signals "mish: Ctrl+C" feed_signals
+selected environment "$@" && capture environment "mish: export and unset" feed_environment
 if selected tests "$@"; then
     [[ -x ./mish-san ]] || { echo "build the sanitizer binary first: make san" >&2; exit 1; }
     capture_tests

@@ -2,11 +2,14 @@
 
 #include "jobs.h"
 
+#include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+extern char **environ; /* POSIX does not declare it in any header */
 
 /* ---- helpers --------------------------------------------------------------- */
 
@@ -90,6 +93,108 @@ static int bi_jobs(Shell *sh, const Command *cmd)
     return 0;
 }
 
+/* True if s[0..len) is a valid variable name: [A-Za-z_][A-Za-z0-9_]* (and not empty). */
+static bool is_identifier(const char *s, size_t len)
+{
+    if (len == 0 || !(isalpha((unsigned char)s[0]) || s[0] == '_'))
+        return false;
+    for (size_t i = 1; i < len; i++) {
+        if (!(isalnum((unsigned char)s[i]) || s[i] == '_'))
+            return false;
+    }
+    return true;
+}
+
+/* Order environment entries ("NAME=value") by NAME only, so that A0=... sorts after A=.... */
+static int compare_env(const void *pa, const void *pb)
+{
+    const char *a = *(const char *const *)pa;
+    const char *b = *(const char *const *)pb;
+    size_t la = strcspn(a, "="), lb = strcspn(b, "=");
+    int c = memcmp(a, b, la < lb ? la : lb);
+
+    if (c != 0)
+        return c;
+    return la < lb ? -1 : la > lb;
+}
+
+/* `export` with no arguments: the environment, sorted by name, as NAME=value. */
+static int print_environment(void)
+{
+    size_t n = 0;
+
+    while (environ != NULL && environ[n] != NULL)
+        n++;
+    const char **sorted = malloc((n + 1) * sizeof *sorted);
+    if (sorted == NULL) {
+        fprintf(stderr, "mish: export: out of memory\n");
+        return 1;
+    }
+    for (size_t i = 0; i < n; i++)
+        sorted[i] = environ[i];
+    qsort(sorted, n, sizeof *sorted, compare_env);
+    for (size_t i = 0; i < n; i++)
+        printf("%s\n", sorted[i]);
+    free(sorted);
+    return 0;
+}
+
+static int bi_export(Shell *sh, const Command *cmd)
+{
+    (void)sh;
+    int status = 0;
+
+    if (cmd->argc == 1)
+        return print_environment();
+
+    for (size_t i = 1; i < cmd->argc; i++) {
+        const char *arg = cmd->argv[i];
+        const char *eq = strchr(arg, '=');
+        size_t len = eq != NULL ? (size_t)(eq - arg) : strlen(arg);
+
+        if (!is_identifier(arg, len)) {
+            fprintf(stderr, "mish: export: '%s': not a valid identifier\n", arg);
+            status = 1;
+            continue;
+        }
+        if (eq == NULL)
+            continue; /* `export NAME`: there is no separate shell variable to promote */
+
+        char *name = malloc(len + 1);
+        if (name == NULL) {
+            fprintf(stderr, "mish: export: out of memory\n");
+            status = 1;
+            continue;
+        }
+        memcpy(name, arg, len);
+        name[len] = '\0';
+        if (setenv(name, eq + 1, 1) != 0) {
+            fprintf(stderr, "mish: export: %s: %s\n", name, strerror(errno));
+            status = 1;
+        }
+        free(name);
+    }
+    return status;
+}
+
+static int bi_unset(Shell *sh, const Command *cmd)
+{
+    (void)sh;
+    int status = 0;
+
+    for (size_t i = 1; i < cmd->argc; i++) {
+        const char *arg = cmd->argv[i];
+
+        if (!is_identifier(arg, strlen(arg))) { /* a '=' is not an identifier character */
+            fprintf(stderr, "mish: unset: '%s': not a valid identifier\n", arg);
+            status = 1;
+            continue;
+        }
+        unsetenv(arg);
+    }
+    return status;
+}
+
 /* Parse a whole-string decimal integer. Returns 0 and sets *out on success. */
 static int parse_int(const char *s, long *out)
 {
@@ -131,6 +236,8 @@ static const Builtin builtins[] = {
     {"pwd", bi_pwd},
     {"exit", bi_exit},
     {"jobs", bi_jobs},
+    {"export", bi_export},
+    {"unset", bi_unset},
 };
 
 static const Builtin *lookup(const char *name)

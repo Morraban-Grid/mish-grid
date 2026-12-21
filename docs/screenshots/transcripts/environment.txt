@@ -1,0 +1,18 @@
+mish> export GREETING="hello from the environment"
+mish> sh -c 'echo $GREETING'
+hello from the environment
+mish> export A=1 B=2
+mish> export | grep -E "^(A|B|GREETING)="
+A=1
+B=2
+GREETING=hello from the environment
+mish> unset GREETING
+mish> sh -c 'echo "[${GREETING-unset}]"'
+[unset]
+mish> export 1bad=x
+mish: export: '1bad=x': not a valid identifier
+mish> export PATH=/nonexistent
+mish> ls
+mish: ls: command not found
+mish> exit
+

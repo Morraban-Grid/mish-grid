@@ -13,9 +13,9 @@ UNIT_SRC := $(wildcard tests/unit/test_*.c)
 
 all: mish
 
-ifeq ($(strip $(SRC)),)
+ifeq ($(wildcard src/main.c),)
 mish mish-san:
-	@echo "mish: no sources in src/ yet (milestone 0 only sets up the scaffolding)"
+	@echo "mish: src/main.c does not exist yet (the executable arrives in milestone 3)"
 else
 OBJ     := $(SRC:src/%.c=$(BUILD)/rel/%.o)
 SANOBJ  := $(SRC:src/%.c=$(BUILD)/san/%.o)

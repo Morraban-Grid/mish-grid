@@ -12,13 +12,13 @@ Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the
 - [x] T-005 Initial README with an empty traceability table.
 
 ## Milestone 1 — Lexer (days 1–2)
-- [ ] T-010 Unit tests: REQ-LEX-01…06 (failing).
-- [ ] T-011 `lexer.h`/`lexer.c`: `Token`, `lexer_run`, `tokens_free`.
-- [ ] T-012 Glued operators, `>>` vs `>`. *(REQ-LEX-01)*
-- [ ] T-013 Single/double quotes and escapes. *(REQ-LEX-03/04/05)*
-- [ ] T-014 Unclosed quote → error, status 2. *(REQ-LEX-02)*
-- [ ] T-015 Empty line. *(REQ-LEX-06)*
-- [ ] T-016 Green under `make test-san`.
+- [x] T-010 Unit tests: REQ-LEX-01…08 (failing).
+- [x] T-011 `lexer.h`/`lexer.c`: `Token`, `lexer_run`, `tokens_free`.
+- [x] T-012 Glued operators, `>>` vs `>`. *(REQ-LEX-01)*
+- [x] T-013 Single/double quotes and escapes. *(REQ-LEX-03/04/05)*
+- [x] T-014 Unclosed quote → error, status 2. *(REQ-LEX-02)*
+- [x] T-015 Empty line. *(REQ-LEX-06)*
+- [x] T-016 Green under sanitizers (`make unit` builds with ASan/UBSan; the acceptance suite joins in milestone 3).
 
 ## Milestone 2 — Parser (days 1–2)
 - [ ] T-020 Unit tests: REQ-PARSE-01…03 (failing).

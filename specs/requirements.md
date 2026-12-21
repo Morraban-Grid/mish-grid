@@ -23,6 +23,8 @@ Every requirement has a **stable ID** that maps 1:1 to a test in `tests/run_test
 | REQ-LEX-04 | Double quotes preserve spaces and operators; `\` escapes `"` and `\` inside them. |
 | REQ-LEX-05 | `\` outside quotes escapes the next character (including spaces and operators). |
 | REQ-LEX-06 | Empty or whitespace-only lines are ignored without error. |
+| REQ-LEX-07 | A trailing unescaped `\` at the end of the line is a syntax error (status 2); line continuation is not supported. |
+| REQ-LEX-08 | Adjacent quoted/unquoted segments form a single word (`a"b c"d` → `ab cd`); `""` yields an empty word. |
 
 ### 1.3 Parser (REQ-PARSE)
 | ID | Requirement |

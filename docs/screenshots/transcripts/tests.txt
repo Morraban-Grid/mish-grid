@@ -1,0 +1,21 @@
+$ make unit trace audit 2>&1 | grep -E "^(lexer|parser|jobs|signals|traceability|signal-safety)"
+jobs: 22 passed, 0 failed
+lexer: 29 passed, 0 failed
+parser: 38 passed, 0 failed
+signals: 12 passed, 0 failed
+traceability: 45 requirements, 44 covered, 1 deferred, README in sync
+signal-safety: handlers [on_sigint on_sigchld] only set volatile sig_atomic_t flags; no signal() calls
+
+$ MISH=./mish-san tests/run_tests.sh | tail -n 12
+PASS  NFR-ROB-01     a pipeline works when stdout was closed
+PASS  NFR-ROB-01     a pipeline works with the usual descriptors
+PASS  NFR-ROB-01     a pipeline works when stdin was closed
+PASS  NFR-ROB-01     a redirected builtin does not leak its file into a closed stdout
+PASS  NFR-ROB-01     closed stdin means EOF
+PASS  NFR-ROB-01     writing to a closed stdout does not crash
+PASS  NFR-ROB-01     running out of descriptors fails the line cleanly (status 1)
+PASS  NFR-FD-01      after a failed pipeline nothing leaked and the shell goes on
+PASS  NFR-ROB-01     3000 random lines of operators and quotes: no crash, hang or sanitizer report
+PASS  NFR-FD-01      after the fuzz run only descriptors 0-3 are open
+
+Summary: 192 passed, 0 failed, 0 skipped

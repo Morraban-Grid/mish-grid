@@ -1,0 +1,16 @@
+mish> sleep 8 &
+[1] 88781
+mish> sleep 9 &
+[2] 88783
+mish> jobs
+[1] Running  sleep 8
+[2] Running  sleep 9
+mish> sleep 1 &
+[3] 88786
+mish> 
+[3] Done  sleep 1
+mish> jobs
+[1] Running  sleep 8
+[2] Running  sleep 9
+mish> exit
+

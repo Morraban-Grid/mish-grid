@@ -1,0 +1,11 @@
+mish> sleep 9 &
+[1] 88803
+mish> sleep 20
+^C
+mish> echo this half-typed line is discarded^C
+mish> jobs
+[1] Running  sleep 9
+mish> echo mish is still alive
+mish is still alive
+mish> exit
+

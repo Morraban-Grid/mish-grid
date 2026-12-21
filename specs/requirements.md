@@ -80,7 +80,7 @@ Every requirement has a **stable ID** that maps 1:1 to a test in `tests/run_test
 | REQ-BI-03 | `pwd` prints the current directory. |
 | REQ-BI-04 | `exit [code]` terminates mish with that code (0 by default; modulo 256). A non-numeric argument is an error with status 2 and too many arguments is an error with status 1; in both cases mish does **not** exit. |
 | REQ-BI-05 | `jobs` (see REQ-JOB-01). |
-| REQ-BI-06 | `export VAR=value` and `unset VAR` manage the environment inherited by children. |
+| REQ-BI-06 | **[deferred]** `export VAR=value` and `unset VAR` manage the environment inherited by children. Optional: deferred past v0.1.0 (milestone 6), so it has no test yet. |
 | REQ-BI-07 | Builtins honor redirections (`pwd > f`). |
 
 ### 1.9 Explicitly out of scope
@@ -97,7 +97,7 @@ Glob expansion (`*.c`), arithmetic `$(())`, variable expansion `$VAR`, command s
 | NFR-FD-01 | No descriptor leaks: after each line, the set of open fds equals the set before it. |
 | NFR-SIG-01 | Async-signal-safe handlers: no `printf`, `malloc` or dynamic list manipulation; only `volatile sig_atomic_t` or writes to a static ring buffer. |
 | NFR-PERF-01 | Background job launch latency < 50 ms. |
-| NFR-TEST-01 | Every `REQ-*` has at least one automated test that references it by ID. |
+| NFR-TEST-01 | Every `REQ-*` has at least one automated test that references it by ID (rows marked **[deferred]** are the only exemption). `tests/check_traceability.sh` enforces this, rejects test tags that match no requirement, and keeps the README table in sync. |
 | NFR-DOC-01 | README with diagram, REQ → test traceability table, scope limits, and screenshots of real `mish` sessions (stored in `docs/img/`). |
 | NFR-ROB-01 | No user input causes a crash; lines of arbitrary length are supported (getline). |
 | NFR-LANG-01 | All project artifacts (code, comments, messages, docs, commit messages, repo metadata) are written in English. |

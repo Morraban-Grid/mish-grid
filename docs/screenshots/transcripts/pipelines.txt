@@ -1,0 +1,26 @@
+mish> cd /tmp/mish-demo
+mish> printf "apple\nbanana\ncherry\n" | grep an | wc -l
+1
+mish> printf "b\na\nc\n" | sort | tr a-z A-Z
+A
+B
+C
+mish> cat < greeting.txt | tr a-z A-Z > shout.txt
+mish> cat shout.txt
+HELLO FROM MISH
+AND A SECOND LINE
+mish> ls /proc/self/fd | cat
+0
+1
+2
+3
+mish> yes | head -n 3
+y
+y
+y
+mish> echo "a | b" | cat
+a | b
+mish> ls | | cat
+mish: syntax error: missing command
+mish> exit
+

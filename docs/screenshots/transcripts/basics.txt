@@ -1,0 +1,16 @@
+mish> cd /tmp/mish-demo
+mish> pwd
+/tmp/mish-demo
+mish> echo "hello from mish" > greeting.txt
+mish> echo and a second line >> greeting.txt
+mish> cat < greeting.txt
+hello from mish
+and a second line
+mish> no_such_command
+mish: no_such_command: command not found
+mish> cd /does/not/exist
+mish: cd: /does/not/exist: No such file or directory
+mish> echo "unclosed
+mish: syntax error: unclosed quote
+mish> exit 3
+

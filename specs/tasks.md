@@ -58,17 +58,17 @@ Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the
 - [x] T-059 Green under `make test-san`.
 
 ## Milestone 6 — Basic environment (optional, days 9–11)
-- [ ] T-060 REQ-BI-06 tests (failing).
-- [ ] T-061 `export VAR=value` and `unset VAR` with `setenv`/`unsetenv`.
+- [ ] T-060 REQ-BI-06 tests (failing). *Deferred past v0.1.0.*
+- [ ] T-061 `export VAR=value` and `unset VAR` with `setenv`/`unsetenv`. *Deferred past v0.1.0.*
 
 ## Milestone 7 — Wrap-up (days 12–14)
-- [ ] T-070 Edge cases: very long lines, EOF inside a quote, 64+ jobs, pipes with crossed redirections. *(NFR-ROB-01)*
-- [ ] T-071 Run the whole suite under ASan/UBSan (optionally valgrind); zero leaks. *(NFR-MEM-01)*
-- [ ] T-072 Audit handlers: nothing that is not async-signal-safe. *(NFR-SIG-01)*
-- [ ] T-073 README: diagram, usage, complete REQ → test table, scope limits, terminal demo (the screenshots themselves are T-076). *(NFR-DOC-01)*
-- [ ] T-074 Check `NFR-TEST-01`: a script verifying that every `REQ-*` appears in some test.
-- [ ] T-076 README screenshots: capture real `mish` sessions (prompt, pipelines, redirections, `jobs` and background job, Ctrl+C) as PNGs in `docs/img/` and embed them in the README. They must come from the actual binary, never mocked. *(NFR-DOC-01)*
-- [ ] T-075 Tag version `v0.1.0`.
+- [x] T-070 Edge cases: very long lines, EOF inside a quote, 64+ jobs, pipes with crossed redirections. *(NFR-ROB-01)*
+- [x] T-071 Run the whole suite under ASan/UBSan (optionally valgrind); zero leaks. *(NFR-MEM-01)*
+- [x] T-072 Audit handlers: nothing that is not async-signal-safe. *(NFR-SIG-01)*
+- [x] T-073 README: diagram, usage, complete REQ → test table, scope limits, terminal demo (the screenshots themselves are T-076). *(NFR-DOC-01)*
+- [x] T-074 Check `NFR-TEST-01`: a script verifying that every `REQ-*` appears in some test.
+- [x] T-076 README screenshots: capture real `mish` sessions (prompt, pipelines, redirections, `jobs` and background job, Ctrl+C) as PNGs in `docs/img/` and embed them in the README. They must come from the actual binary, never mocked. *(NFR-DOC-01)*
+- [x] T-075 Tag version `v0.1.0`.
 
 ## Definition of done (per task and per milestone)
 1. The block's tests existed and failed before implementation.

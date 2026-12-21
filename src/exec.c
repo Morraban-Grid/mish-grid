@@ -54,6 +54,10 @@ static int apply_redirs(const Command *cmd)
                 return -1;
             }
             close(fd);
+        } else {
+            /* The target was closed, so open() returned it directly. dup2(fd, fd) is a no-op
+             * and would leave O_CLOEXEC set, silently closing the stream at exec. */
+            fcntl(fd, F_SETFD, 0);
         }
     }
     return 0;
@@ -61,25 +65,54 @@ static int apply_redirs(const Command *cmd)
 
 /* ---- builtin in the parent ------------------------------------------------- */
 
-/* Duplicate fd above the range commands use, so it never collides with 0/1/2. */
-static int save_fd(int fd)
+/*
+ * A standard descriptor saved before a builtin's redirections. If it was closed
+ * to begin with there is nothing to save, and restoring means closing it again;
+ * otherwise a redirection would stay open as the shell's own stdin/stdout.
+ */
+typedef struct {
+    int saved;     /* duplicate above the range commands use, or -1 */
+    bool was_open;
+} SavedFd;
+
+static SavedFd save_fd(int fd)
 {
-    return fcntl(fd, F_DUPFD_CLOEXEC, 10);
+    SavedFd s = {-1, fcntl(fd, F_GETFD) != -1};
+
+    if (s.was_open)
+        s.saved = fcntl(fd, F_DUPFD_CLOEXEC, 10);
+    return s;
 }
 
-static void restore_fd(int saved, int fd)
+static bool save_ok(SavedFd s)
 {
-    if (saved >= 0) {
-        dup2(saved, fd);
-        close(saved);
+    return !s.was_open || s.saved >= 0;
+}
+
+static void restore_fd(SavedFd s, int fd)
+{
+    if (s.saved >= 0) {
+        dup2(s.saved, fd);
+        close(s.saved);
+    } else if (!s.was_open) {
+        close(fd);
     }
 }
 
 static int run_builtin_in_parent(Shell *sh, const Command *cmd)
 {
-    int saved_in = save_fd(STDIN_FILENO);
-    int saved_out = save_fd(STDOUT_FILENO);
+    SavedFd saved_in = save_fd(STDIN_FILENO);
+    SavedFd saved_out = save_fd(STDOUT_FILENO);
     int status;
+
+    if (!save_ok(saved_in) || !save_ok(saved_out)) { /* e.g. EMFILE: cannot undo redirections */
+        fprintf(stderr, "mish: cannot save the standard descriptors: %s\n", strerror(errno));
+        if (saved_in.saved >= 0)
+            close(saved_in.saved);
+        if (saved_out.saved >= 0)
+            close(saved_out.saved);
+        return 1;
+    }
 
     fflush(stdout);
     if (apply_redirs(cmd) != 0) {
@@ -107,6 +140,34 @@ static void reset_child_signals(void)
     sigaction(SIGCHLD, &sa, NULL);
     sigemptyset(&none);
     sigprocmask(SIG_SETMASK, &none, NULL);
+}
+
+/*
+ * pipe() whose ends are both >= 3 and close-on-exec. With a standard descriptor
+ * closed, plain pipe() would return 0/1/2 itself, and the later dup2(fd, fd) is
+ * a no-op that leaves O_CLOEXEC set.
+ */
+static int make_pipe(int fds[2])
+{
+    if (pipe(fds) < 0)
+        return -1;
+    for (int i = 0; i < 2; i++) {
+        if (fds[i] < 3) {
+            int hi = fcntl(fds[i], F_DUPFD_CLOEXEC, 3);
+            if (hi < 0) {
+                int err = errno;
+                close(fds[0]);
+                close(fds[1]);
+                errno = err;
+                return -1;
+            }
+            close(fds[i]);
+            fds[i] = hi;
+        } else {
+            fcntl(fds[i], F_SETFD, FD_CLOEXEC);
+        }
+    }
+    return 0;
 }
 
 static void close_pipes(int *pfd, size_t npipes)
@@ -229,12 +290,10 @@ static int run_pipeline(Shell *sh, const Pipeline *pl, const char *line)
         pfd[i] = -1;
 
     for (size_t i = 0; i < npipes; i++) {
-        if (pipe(&pfd[2 * i]) < 0) {
+        if (make_pipe(&pfd[2 * i]) < 0) {
             fprintf(stderr, "mish: pipe: %s\n", strerror(errno));
             goto out;
         }
-        fcntl(pfd[2 * i], F_SETFD, FD_CLOEXEC);
-        fcntl(pfd[2 * i + 1], F_SETFD, FD_CLOEXEC);
     }
 
     fflush(NULL); /* never let a forked child inherit unflushed output */

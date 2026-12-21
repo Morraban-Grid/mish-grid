@@ -123,3 +123,24 @@ Functions return `int` (0 = ok, negative = error) or `NULL`; messages go to stde
 
 ## 7. Build
 `CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic -D_POSIX_C_SOURCE=200809L`; `make san` builds `./mish-san` adding `-fsanitize=address,undefined -g -O0`.
+
+## 8. Signal-safety audit (NFR-SIG-01, T-072)
+
+Audited at v0.1.0 and enforced since by `tests/check_signal_safety.sh` (part of `make test`):
+
+| Check | Result |
+|---|---|
+| Handlers installed | Exactly two, via `sigaction`: `on_sigint` (interactive mode only) and `on_sigchld`. `signal()` is never used. |
+| Handler bodies | One store of `1` into a `static volatile sig_atomic_t`. No function calls (so no stdio, `malloc`/`free`, job-table access or list manipulation), and no `errno` change to preserve. |
+| Flag consumers | `signals_take_*` read-and-clear with SIGINT/SIGCHLD blocked, so a signal landing between the read and the clear is not lost. |
+| Where the real work happens | `jobs_reap`, `jobs_report_done`, prompt redraws: all in the main loop, never reachable from a handler. |
+| Blocking read on a terminal | `pselect` with the old mask: atomic unblock-and-wait; no check-then-block race. |
+| Foreground waiting | `waitpid(pid)` on specific PIDs, retried on `EINTR`; the generic `waitpid(-1)` only runs between commands. |
+| Post-`fork`, pre-`exec` child code | Uses `fprintf`/`strerror`, which are not async-signal-safe in general. This is acceptable only because mish is single-threaded and the child resets its handlers to `SIG_DFL` (and clears the mask) first: the one handler that could run in that tiny window just sets a flag. |
+
+Known cosmetic limitation: when a job notice interrupts an idle prompt, the screen is redrawn without the half-typed text, which stays in the terminal's input buffer.
+
+## 9. Robustness findings from milestone 7
+
+Edge-case tests (`tests/cases/70_edge_cases.sh`) exposed a real bug class and its fix: when stdin or stdout is **closed** at start-up, `open()` and `pipe()` return descriptor 0/1 themselves, so `dup2(fd, fd)` is a no-op that leaves `O_CLOEXEC` set and the command silently loses that stream. Fixes: pipe ends are moved to descriptors ≥ 3; an `open()` that lands exactly on its target clears `FD_CLOEXEC`; a builtin redirected in the parent remembers whether the standard descriptor was open and closes it again afterwards instead of leaving the redirection target in its place.
+

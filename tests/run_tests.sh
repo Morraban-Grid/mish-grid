@@ -63,6 +63,10 @@ compare() {
     if [[ "$status" != "$exp_status" ]]; then
         bad=1; details+="status: expected $exp_status got $status"$'\n'
     fi
+    # Safety net for every case: a sanitizer report means a memory or UB bug, whatever the output says.
+    if [[ "$err" == *"Sanitizer"* || "$err" == *"runtime error:"* ]]; then
+        bad=1; details+="stderr contains a sanitizer report: $err"$'\n'
+    fi
     if [[ -n "$exp_err" && "$err" != *"$exp_err"* ]]; then
         bad=1; details+="stderr: expected to contain [$exp_err] got [$err]"$'\n'
     fi
@@ -89,9 +93,10 @@ check_stdin() {
     compare "$req" "$desc" "$out" "$err" "$status" "$exp_out" "$exp_status" "$exp_err"
 }
 
-# Load every case file in a stable order.
+# Load every case file in a stable order (override with CASES='tests/cases/60_*.sh').
 shopt -s nullglob
-for f in tests/cases/*.sh; do
+# shellcheck disable=SC2086
+for f in ${CASES:-tests/cases/*.sh}; do
     # shellcheck disable=SC1090
     source "$f"
 done

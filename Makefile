@@ -9,7 +9,7 @@ BUILD   := build
 LIB_SRC := $(filter-out src/main.c,$(SRC))
 UNIT_SRC := $(wildcard tests/unit/test_*.c)
 
-.PHONY: all san test test-san unit clean
+.PHONY: all san test test-san unit trace audit clean
 
 all: mish
 
@@ -50,10 +50,16 @@ else
 	done
 endif
 
-test: all unit
+trace:
+	tests/check_traceability.sh
+
+audit:
+	tests/check_signal_safety.sh
+
+test: all unit trace audit
 	MISH=./mish tests/run_tests.sh
 
-test-san: mish-san unit
+test-san: mish-san unit trace audit
 	MISH=./mish-san tests/run_tests.sh
 
 clean:

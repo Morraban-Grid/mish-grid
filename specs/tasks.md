@@ -28,13 +28,13 @@ Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the
 - [x] T-024 Green under sanitizers (`make unit` builds with ASan/UBSan).
 
 ## Milestone 3 — Simple execution, builtins and redirections (days 3–5)
-- [ ] T-030 Tests: REQ-MODE-01…04, REQ-EXEC-01…05, REQ-BI-01…04/07, REQ-REDIR-01/02/04 (failing).
-- [ ] T-031 `main.c`: mode detection, `-c`, `getline` loop, per-iteration cleanup. *(REQ-MODE)*
-- [ ] T-032 `exec.c`: `fork` + `execvp`, `waitpid`, statuses 126/127/128+N. *(REQ-EXEC, REQ-SIG-04)*
-- [ ] T-033 `builtins.c`: `cd`, `pwd`, `exit`. *(REQ-BI-01…04)*
-- [ ] T-034 Redirections `<`, `>`, `>>` with fd save/restore for builtins in the parent. *(REQ-REDIR-01/02, REQ-BI-07)*
-- [ ] T-035 Left-to-right ordering. *(REQ-REDIR-03)*
-- [ ] T-036 Green under `make test-san`.
+- [x] T-030 Tests: REQ-MODE-01…04, REQ-EXEC-01…05, REQ-BI-01…04/07, REQ-REDIR-01/02/04 (failing).
+- [x] T-031 `main.c`: mode detection, `-c`, `getline` loop, per-iteration cleanup. *(REQ-MODE)*
+- [x] T-032 `exec.c`: `fork` + `execvp`, `waitpid`, statuses 126/127/128+N. *(REQ-EXEC, REQ-SIG-04)*
+- [x] T-033 `builtins.c`: `cd`, `pwd`, `exit`. *(REQ-BI-01…04)*
+- [x] T-034 Redirections `<`, `>`, `>>` with fd save/restore for builtins in the parent. *(REQ-REDIR-01/02, REQ-BI-07)*
+- [x] T-035 Left-to-right ordering. *(REQ-REDIR-03)*
+- [x] T-036 Green under `make test-san` (unit tests and acceptance suite, both with ASan/UBSan).
 
 ## Milestone 4 — Pipelines (days 6–8)
 - [ ] T-040 Tests: REQ-PIPE-01…03 and NFR-FD-01 (failing).

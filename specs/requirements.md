@@ -9,9 +9,9 @@ Every requirement has a **stable ID** that maps 1:1 to a test in `tests/run_test
 ### 1.1 Execution modes (REQ-MODE)
 | ID | Requirement |
 |---|---|
-| REQ-MODE-01 | With no arguments and a TTY on stdin, mish enters a REPL with the prompt `mish> `. |
+| REQ-MODE-01 | With no arguments and a TTY on stdin, mish enters a REPL with the prompt `mish> ` (written to stderr, like bash, so stdout redirections never capture it). |
 | REQ-MODE-02 | If stdin is not a TTY (script or redirection), it reads lines without printing a prompt. |
-| REQ-MODE-03 | `mish -c "cmd"` runs `cmd` and exits with its exit status. |
+| REQ-MODE-03 | `mish -c "cmd"` runs `cmd` and exits with its exit status. Any other argument combination prints a usage message and exits with status 2. |
 | REQ-MODE-04 | On EOF (Ctrl+D) in the REPL, mish exits with the status of the last command. |
 
 ### 1.2 Lexer (REQ-LEX)
@@ -77,7 +77,7 @@ Every requirement has a **stable ID** that maps 1:1 to a test in `tests/run_test
 | REQ-BI-01 | `cd dir` changes directory and updates `PWD`/`OLDPWD`; on error, message on stderr and status 1. |
 | REQ-BI-02 | `cd` with no arguments goes to `$HOME`; if `HOME` is unset, error and status 1. |
 | REQ-BI-03 | `pwd` prints the current directory. |
-| REQ-BI-04 | `exit [code]` terminates mish with that code (0 by default; modulo 256); a non-numeric argument is an error with status 2. |
+| REQ-BI-04 | `exit [code]` terminates mish with that code (0 by default; modulo 256). A non-numeric argument is an error with status 2 and too many arguments is an error with status 1; in both cases mish does **not** exit. |
 | REQ-BI-05 | `jobs` (see REQ-JOB-01). |
 | REQ-BI-06 | `export VAR=value` and `unset VAR` manage the environment inherited by children. |
 | REQ-BI-07 | Builtins honor redirections (`pwd > f`). |

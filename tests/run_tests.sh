@@ -19,8 +19,14 @@ fi
 
 PASS=0
 FAIL=0
+SKIP=0
 TMPDIR_CASES="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR_CASES"' EXIT
+
+# Scratch directory for case files; cases use "$T" for paths they create.
+T="$TMPDIR_CASES/work"
+mkdir -p "$T"
+export T ROOT
 
 # report REQ_ID DESCRIPTION OK(0/1) [DETAILS]
 report() {
@@ -33,6 +39,12 @@ report() {
         printf 'FAIL  %-14s %s\n' "$req" "$desc"
         [[ -n "$details" ]] && printf '%s\n' "$details" | sed 's/^/        /'
     fi
+}
+
+# skip REQ DESCRIPTION REASON
+skip() {
+    SKIP=$((SKIP + 1))
+    printf 'SKIP  %-14s %s (%s)\n' "$1" "$2" "$3"
 }
 
 # compare REQ DESC ACTUAL_OUT ACTUAL_ERR ACTUAL_STATUS EXP_OUT EXP_STATUS [ERR_SUBSTRING]
@@ -79,5 +91,5 @@ for f in tests/cases/*.sh; do
 done
 
 echo
-echo "Summary: $PASS passed, $FAIL failed"
+echo "Summary: $PASS passed, $FAIL failed, $SKIP skipped"
 [[ "$FAIL" -eq 0 ]]

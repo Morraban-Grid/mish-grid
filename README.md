@@ -2,7 +2,7 @@
 
 `mish` is a small interactive and non-interactive command interpreter written in C11 on top of POSIX system calls (`fork`, `execvp`, `pipe`, `dup2`, `waitpid`, `sigaction`). It is a portfolio project that demonstrates process lifecycle management, file descriptor hygiene, asynchronous signal handling and leak-free memory management. It does not aim to replace bash or zsh.
 
-**Status:** milestones 1–2 done (lexer, parser). Execution, pipelines and jobs are next; see [`specs/tasks.md`](specs/tasks.md).
+**Status:** milestones 1–3 done (lexer, parser, simple execution, builtins, redirections). `./mish` already runs single commands. Pipelines, signals and background jobs are next; see [`specs/tasks.md`](specs/tasks.md).
 
 ## Approach: Spec-Driven Development
 
@@ -64,6 +64,12 @@ Filled in as each milestone lands.
 | REQ-PARSE-03 | `tests/unit/test_parser.c` | passing |
 | REQ-PARSE-04 | `tests/unit/test_parser.c` | passing |
 | NFR-MEM-02 | `tests/unit/test_parser.c` (`pipeline_free` safety) | passing |
+| REQ-MODE-01…04 | `tests/cases/10_modes.sh` | passing |
+| REQ-LEX-02, REQ-PARSE-01 (end to end) | `tests/cases/10_modes.sh` | passing |
+| REQ-EXEC-01…05, REQ-SIG-04 | `tests/cases/20_exec.sh` | passing |
+| REQ-BI-01…04, REQ-BI-07 | `tests/cases/30_builtins.sh` | passing |
+| REQ-REDIR-01…04 | `tests/cases/40_redirections.sh` | passing |
+| NFR-FD-01 (redirections only so far) | `tests/cases/40_redirections.sh` | passing |
 
 ## Out of scope
 

@@ -36,6 +36,5 @@ check REQ-SIG-04 "SIGTERM -> 143" "sh -c 'kill -TERM \$\$'" "" 143
 check REQ-SIG-04 "SIGSEGV-style signal 11 -> 139" "sh -c 'kill -SEGV \$\$'" "" 139
 
 # Features that arrive in later milestones are refused explicitly, never run wrongly.
-# (Tagged SCOPE-M3 on purpose: these do NOT count as coverage of REQ-PIPE-* / REQ-BG-*.)
-check SCOPE-M3 "pipelines are refused until milestone 4" 'echo a | cat' "" 1 "not implemented"
+# (Tagged SCOPE-M3 on purpose: this does NOT count as coverage of REQ-BG-*.)
 check SCOPE-M3 "background jobs are refused until milestone 5" 'sleep 0 &' "" 1 "not implemented"

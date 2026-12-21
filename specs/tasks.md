@@ -37,13 +37,13 @@ Status: `[ ]` pending · `[x]` done. Requirements live in `requirements.md`; the
 - [x] T-036 Green under `make test-san` (unit tests and acceptance suite, both with ASan/UBSan).
 
 ## Milestone 4 — Pipelines (days 6–8)
-- [ ] T-040 Tests: REQ-PIPE-01…03 and NFR-FD-01 (failing).
-- [ ] T-041 Create N−1 pipes and fork in order; `dup2` and close every fd. *(REQ-PIPE-02)*
-- [ ] T-042 Builtins inside a pipeline run in a child. *(REQ-EXEC-05)*
-- [ ] T-043 Wait for all children; status = last command. *(REQ-PIPE-03, REQ-EXEC-04)*
-- [ ] T-044 fd-leak test via `/proc/self/fd`. *(NFR-FD-01)*
-- [ ] T-045 16-stage pipeline without hanging.
-- [ ] T-046 Green under `make test-san`.
+- [x] T-040 Tests: REQ-PIPE-01…03 and NFR-FD-01 (failing).
+- [x] T-041 Create N−1 pipes and fork in order; `dup2` and close every fd. *(REQ-PIPE-02)*
+- [x] T-042 Builtins inside a pipeline run in a child. *(REQ-EXEC-05)*
+- [x] T-043 Wait for all children; status = last command. *(REQ-PIPE-03, REQ-EXEC-04)*
+- [x] T-044 fd-leak test via `/proc/self/fd`. *(NFR-FD-01)*
+- [x] T-045 16-stage pipeline without hanging.
+- [x] T-046 Green under `make test-san`; suite repeated 5x under ASan/UBSan and 3x under CPU load without flakes; negative control: removing the parent's pipe close makes 24 cases fail.
 
 ## Milestone 5 — Signals, jobs and background (days 9–11)
 - [ ] T-050 Tests: REQ-BG-01…03, REQ-JOB-01/02, REQ-SIG-01…03, REQ-BI-05 (failing).

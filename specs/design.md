@@ -82,7 +82,7 @@ typedef struct { pid_t pid; int id; JobState state; int status; char *cmdline; }
 ## 5. Key design decisions
 
 ### 5.1 Pipes and descriptors
-For N commands, N−1 pipes `[r, w]` are created **before** forking. Each child `dup2`s its read end (if i>0) and write end (if i<N−1) and then closes **all** original pipe fds. The parent also closes all of them after the last fork. A write end left open in the parent would prevent EOF in `cat`/`grep` and hang the shell. Verification (NFR-FD-01): compare `/proc/self/fd` before and after.
+For N commands, N−1 pipes `[r, w]` are created **before** forking. Each child `dup2`s its read end (if i>0) and write end (if i<N−1) and then closes **all** original pipe fds. The parent also closes all of them after the last fork. A write end left open in the parent would prevent EOF in `cat`/`grep` and hang the shell. Pipe ends are also marked `FD_CLOEXEC`, so an `exec`'d stage can never inherit a stray end even if a close were missed. Verification (NFR-FD-01): `ls /proc/self/fd` inside a stage and after 300 consecutive pipelines must show only 0, 1, 2 (+ ls's own directory handle). The suite runs every case under a timeout, so a leaked write end shows up as a failure instead of a hung run.
 
 ### 5.2 Redirection order
 Pipes are wired first; redirections are then applied left to right with `open` + `dup2`. So `cmd > a > b` creates and truncates `a`, and stdout ends up on `b`, as in POSIX. A failing `open` in a child calls `_exit(1)` after writing the error; for a builtin in the parent, the saved fds (`dup`) are restored.

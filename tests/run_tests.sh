@@ -20,6 +20,12 @@ fi
 PASS=0
 FAIL=0
 SKIP=0
+
+# A hung mish (e.g. a pipe end left open) must fail a case, not block the whole suite.
+TIMEOUT=()
+if command -v timeout >/dev/null 2>&1; then
+    TIMEOUT=(timeout -k 1 20)
+fi
 TMPDIR_CASES="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR_CASES"' EXIT
 
@@ -68,7 +74,7 @@ compare() {
 check() {
     local req="$1" desc="$2" cmd="$3" exp_out="$4" exp_status="$5" exp_err="${6:-}"
     local out err status
-    out="$("$MISH" -c "$cmd" 2>"$TMPDIR_CASES/err")"; status=$?
+    out="$(${TIMEOUT[@]+"${TIMEOUT[@]}"} "$MISH" -c "$cmd" 2>"$TMPDIR_CASES/err")"; status=$?
     err="$(cat "$TMPDIR_CASES/err")"
     compare "$req" "$desc" "$out" "$err" "$status" "$exp_out" "$exp_status" "$exp_err"
 }
@@ -78,7 +84,7 @@ check() {
 check_stdin() {
     local req="$1" desc="$2" input="$3" exp_out="$4" exp_status="$5" exp_err="${6:-}"
     local out err status
-    out="$(printf '%b' "$input" | "$MISH" 2>"$TMPDIR_CASES/err")"; status=$?
+    out="$(printf '%b' "$input" | ${TIMEOUT[@]+"${TIMEOUT[@]}"} "$MISH" 2>"$TMPDIR_CASES/err")"; status=$?
     err="$(cat "$TMPDIR_CASES/err")"
     compare "$req" "$desc" "$out" "$err" "$status" "$exp_out" "$exp_status" "$exp_err"
 }
